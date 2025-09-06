@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>入店管理システム</title>
+  <style>
+    body { font-family: sans-serif; padding: 20px; }
+    input[type="text"] { margin-bottom: 10px; }
+    #entryDiv, #searchDiv, #resultDiv { display: none; margin-top: 20px; }
+    .tel-input { width: 60px; }
+    button { margin-right: 10px; }
+  </style>
+</head>
+<body onload="showCustomPrompt()">
+
+  <div id="promptDiv">
+    <h3>おはようございます。</h3>
+    <p>どちらの処理を行いますか？</p>
+    <button onclick="showEntryForm()">入店処理</button>
+    <button onclick="showSearchForm()">検索</button>
+    <button onclick="window.close()">キャンセル</button>
+  </div>
+
+  <div id="entryDiv">
+    <h3>入店処理</h3>
+    メーカー名: <input type="text" id="txtMaker"><br>
+    名前: <input type="text" id="txtName"><br>
+    電話番号: 
+    <input type="text" id="txtTel1" class="tel-input"> - 
+    <input type="text" id="txtTel2" class="tel-input"> - 
+    <input type="text" id="txtTel3" class="tel-input"><br><br>
+    <button onclick="saveEntry()">登録</button>
+    <button onclick="showCustomPrompt()">戻る</button>
+  </div>
+
+  <div id="searchDiv">
+    <h3>検索機能</h3>
+    メーカー名: <input type="text" id="txtSearchMaker"><br><br>
+    <button onclick="searchData()">検索</button>
+    <button onclick="showCustomPrompt()">戻る</button>
+  </div>
+
+  <div id="resultDiv">
+    <h3>結果</h3>
+    <div id="lblResult" style="margin-bottom:15px;"></div>
+    <button onclick="showCustomPrompt()">最初に戻る</button>
+    <button onclick="window.close()">閉じる</button>
+  </div>
+
+  <script>
+    function showCustomPrompt() {
+      document.getElementById("promptDiv").style.display = "block";
+      document.getElementById("entryDiv").style.display = "none";
+      document.getElementById("searchDiv").style.display = "none";
+      document.getElementById("resultDiv").style.display = "none";
+    }
+
+    function showEntryForm() {
+      document.getElementById("promptDiv").style.display = "none";
+      document.getElementById("entryDiv").style.display = "block";
+      document.getElementById("resultDiv").style.display = "none";
+    }
+
+    function showSearchForm() {
+      document.getElementById("promptDiv").style.display = "none";
+      document.getElementById("searchDiv").style.display = "block";
+      document.getElementById("resultDiv").style.display = "none";
+    }
+
+    function saveEntry() {
+      const maker = document.getElementById("txtMaker").value.trim();
+      const name = document.getElementById("txtName").value.trim();
+      const tel = [
+        document.getElementById("txtTel1").value.trim(),
+        document.getElementById("txtTel2").value.trim(),
+        document.getElementById("txtTel3").value.trim()
+      ].join("-");
+      const timestamp = new Date().toLocaleString();
+
+      const confirmMsg = `以下の内容で登録しますか？\nメーカー名: ${maker}\n名前: ${name}\n電話番号: ${tel}\n登録日時: ${timestamp}`;
+      if (confirm(confirmMsg)) {
+        const entry = { maker, name, tel, timestamp };
+        let records = JSON.parse(localStorage.getItem("storeEntries") || "[]");
+        records.push(entry);
+        localStorage.setItem("storeEntries", JSON.stringify(records));
+        alert("保存しました。");
+        showResult("登録が完了しました。");
+      }
+    }
+
+    function searchData() {
+      const maker = document.getElementById("txtSearchMaker").value.trim().toLowerCase();
+      let records = JSON.parse(localStorage.getItem("storeEntries") || "[]");
+      let result = "";
+
+      records.forEach(entry => {
+        if (entry.maker.toLowerCase() === maker) {
+          result += `名前: ${entry.name}　電話番号: ${entry.tel}　登録日時: ${entry.timestamp}<br>`;
+        }
+      });
+
+      if (result === "") {
+        showResult("該当データが見つかりませんでした。");
+      } else {
+        showResult(result);
+      }
+    }
+
+    function showResult(message) {
+      document.getElementById("searchDiv").style.display = "none";
+      document.getElementById("entryDiv").style.display = "none";
+      document.getElementById("promptDiv").style.display = "none";
+      document.getElementById("resultDiv").style.display = "block";
+      document.getElementById("lblResult").innerHTML = message;
+    }
+  </script>
+</body>
+</html>
